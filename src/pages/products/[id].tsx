@@ -10,7 +10,7 @@ interface ProductProps {
 }
 
 export default function Product({ product }: ProductProps) {
-  if (!product || product.id === undefined) {
+  if (!product || product._id === undefined) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-24 text-center">
         <p className="text-red-500 font-semibold text-lg">Product not found</p>

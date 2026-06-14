@@ -28,7 +28,7 @@ export default function Products({ products }: ProductsProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {products.map((prod) => (
           <div
-            key={prod.id}
+            key={prod._id}
             className="group flex flex-col justify-between overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/50 rounded-2xl shadow-sm hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200"
           >
             <div className="relative aspect-video w-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden border-b border-zinc-200/50 dark:border-zinc-800/50">
@@ -66,7 +66,7 @@ export default function Products({ products }: ProductsProps) {
 
               <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                 <Link
-                  href={`/products/${prod.id}`}
+                  href={`/products/${prod._id}`}
                   className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400 group-hover:gap-2 transition-all duration-200"
                 >
                   View Details

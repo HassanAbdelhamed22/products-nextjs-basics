@@ -1,7 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 export interface Product {
-  id: number;
+  _id: string;
   title: string;
   price: number;
   description: string;
@@ -11,7 +11,7 @@ export interface Product {
 }
 
 export interface ProductDetails {
-  id: number;
+  _id: string;
   title: string;
   price: number;
   description: string;
@@ -25,7 +25,6 @@ export interface ProductDetails {
 
 const ProductSchema = new Schema<ProductDetails>(
   {
-    id: { type: Number, required: true, unique: true },
     title: { type: String, required: true },
     price: { type: Number, required: true },
     description: { type: String, required: true },
