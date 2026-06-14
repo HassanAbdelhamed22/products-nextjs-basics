@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GetStaticPaths, GetStaticProps } from "next";
 import { ArrowLeft, Star } from "lucide-react";
 import Image from "next/image";
-import { ProductDetails } from "@/models/product";
+import { ProductDetails } from "@/models/Product";
 
 interface ProductProps {
   product: ProductDetails | null;
@@ -14,15 +14,18 @@ export default function Product({ product }: ProductProps) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-24 text-center">
         <p className="text-red-500 font-semibold text-lg">Product not found</p>
-        <Link href="/products" className="mt-4 inline-flex text-indigo-600 font-medium hover:underline">
+        <Link
+          href="/products"
+          className="mt-4 inline-flex text-indigo-600 font-medium hover:underline"
+        >
           Back to products catalog
         </Link>
       </div>
     );
   }
 
-  const originalPrice = product.discountPercentage 
-    ? product.price / (1 - product.discountPercentage / 100) 
+  const originalPrice = product.discountPercentage
+    ? product.price / (1 - product.discountPercentage / 100)
     : product.price;
 
   return (
@@ -42,7 +45,7 @@ export default function Product({ product }: ProductProps) {
           <Image
             src={product.thumbnail}
             alt={product.title}
-            fill          
+            fill
             className="object-cover"
           />
           {product.discountPercentage && (
@@ -58,7 +61,7 @@ export default function Product({ product }: ProductProps) {
               <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
                 {product.brand || product.category}
               </span>
-              
+
               <div className="flex items-center gap-1 text-amber-500 font-semibold text-xs">
                 <Star className="w-4 h-4 fill-current" />
                 <span>{product.rating.toFixed(1)} / 5.0</span>
@@ -74,9 +77,13 @@ export default function Product({ product }: ProductProps) {
             </p>
 
             <div className="flex items-baseline gap-2 pt-2">
-              <span className="text-2xl font-black text-zinc-900 dark:text-white">${product.price.toFixed(2)}</span>
+              <span className="text-2xl font-black text-zinc-900 dark:text-white">
+                ${product.price.toFixed(2)}
+              </span>
               {product.discountPercentage && (
-                <span className="text-sm text-zinc-400 line-through">${originalPrice.toFixed(2)}</span>
+                <span className="text-sm text-zinc-400 line-through">
+                  ${originalPrice.toFixed(2)}
+                </span>
               )}
             </div>
           </div>
@@ -85,10 +92,20 @@ export default function Product({ product }: ProductProps) {
 
           <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center text-xs text-zinc-500">
-              <span>Status: <span className="font-semibold text-emerald-600 dark:text-emerald-400">In Stock</span></span>
-              <span>Availability: <span className="font-semibold text-zinc-800 dark:text-zinc-200">{product.stock || 20} items left</span></span>
+              <span>
+                Status:{" "}
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  In Stock
+                </span>
+              </span>
+              <span>
+                Availability:{" "}
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                  {product.stock || 20} items left
+                </span>
+              </span>
             </div>
-            
+
             <button className="w-full py-3.5 px-4 text-center text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all duration-200 shadow-md shadow-indigo-500/10 cursor-pointer">
               Add to Shopping Cart
             </button>
@@ -99,10 +116,12 @@ export default function Product({ product }: ProductProps) {
   );
 }
 
-// Dynamic SSG 
+// Dynamic SSG
 export const getStaticPaths: GetStaticPaths = async () => {
   try {
-    const res = await fetch("https://dummyjson.com/products/search?q=sport&limit=9");
+    const res = await fetch(
+      "https://dummyjson.com/products/search?q=sport&limit=9",
+    );
     const data = await res.json();
     const products = data.products || [];
 
@@ -124,11 +143,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 // ISR
-export const getStaticProps: GetStaticProps<ProductProps> = async ({ params }) => {
+export const getStaticProps: GetStaticProps<ProductProps> = async ({
+  params,
+}) => {
   try {
     const id = params?.id;
     const res = await fetch(`https://dummyjson.com/products/${id}`);
-    
+
     if (!res.ok) {
       return {
         props: { product: null },
@@ -152,5 +173,3 @@ export const getStaticProps: GetStaticProps<ProductProps> = async ({ params }) =
     };
   }
 };
-
-

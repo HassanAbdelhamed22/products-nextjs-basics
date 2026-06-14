@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import connectDB from "@/lib/mongodb";
-import ProductModel from "@/models/product";
+import ProductModel from "@/models/Product";
 
 export default async function handler(
   req: NextApiRequest,

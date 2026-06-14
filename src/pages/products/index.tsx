@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GetStaticProps } from "next";
 import { Star, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { Product } from "@/models/product";
+import { Product } from "@/models/Product";
 
 interface ProductsProps {
   products: Product[];
@@ -49,7 +49,7 @@ export default function Products({ products }: ProductsProps) {
                   <span className="text-lg font-bold text-zinc-900 dark:text-white">
                     ${prod.price.toFixed(2)}
                   </span>
-                  
+
                   <div className="flex items-center gap-1 text-amber-500 font-semibold text-xs">
                     <Star className="w-4 h-4 fill-current" />
                     <span>{prod.rating.toFixed(1)}</span>
@@ -83,10 +83,12 @@ export default function Products({ products }: ProductsProps) {
 
 export const getStaticProps: GetStaticProps<ProductsProps> = async () => {
   try {
-    const res = await fetch("https://dummyjson.com/products/search?q=sport&limit=9");
+    const res = await fetch(
+      "https://dummyjson.com/products/search?q=sport&limit=9",
+    );
     const data = await res.json();
-    
-    const products: Product[] = (data.products || []); 
+
+    const products: Product[] = data.products || [];
 
     return {
       props: {
@@ -102,5 +104,3 @@ export const getStaticProps: GetStaticProps<ProductsProps> = async () => {
     };
   }
 };
-
-
