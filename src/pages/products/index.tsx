@@ -2,16 +2,7 @@ import Link from "next/link";
 import { GetStaticProps } from "next";
 import { Star, ArrowRight } from "lucide-react";
 import Image from "next/image";
-
-export interface Product {
-  id: number;
-  title: string;
-  price: number;
-  description: string;
-  thumbnail: string;
-  category: string;
-  rating: number;
-}
+import { Product } from "@/models/product";
 
 interface ProductsProps {
   products: Product[];
