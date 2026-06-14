@@ -1,11 +1,29 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 
 export default function Navbar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains("dark");
+    setTheme(isDark ? "dark" : "light");
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    if (nextTheme === "dark") {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  };
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -14,9 +32,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300`}
-    >
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-surface-card/80 backdrop-blur-md border-b border-surface-border transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo Section */}
@@ -37,10 +53,10 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 ${
+                    className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:bg-surface-hover ${
                       isActive
                         ? "text-indigo-600 dark:text-indigo-400 font-semibold"
-                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
+                        : "text-text-secondary hover:text-text-primary"
                     }`}
                   >
                     {link.name}
@@ -51,6 +67,19 @@ export default function Navbar() {
                 );
               })}
             </div>
+
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-2.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer animate-in fade-in duration-200"
+              aria-label="Toggle dark mode"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-amber-500" />
+              ) : (
+                <Moon className="w-5 h-5 text-indigo-600" />
+              )}
+            </button>
 
             {/* Action CTA Button */}
             <div>
@@ -63,12 +92,25 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Mobile hamburger menu button */}
-          <div className="flex md:hidden">
+          {/* Mobile controls */}
+          <div className="flex md:hidden items-center gap-2">
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+              aria-label="Toggle dark mode"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-amber-500" />
+              ) : (
+                <Moon className="w-5 h-5 text-indigo-600" />
+              )}
+            </button>
+
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="inline-flex items-center justify-center p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus:outline-none transition-colors duration-200"
+              className="inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus:outline-none transition-colors duration-200"
               aria-controls="mobile-menu"
               aria-expanded="false"
             >
@@ -87,9 +129,9 @@ export default function Navbar() {
       <div
         className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
           isOpen
-            ? "max-h-64 opacity-100 border-b border-zinc-200/50 dark:border-zinc-800/50"
+            ? "max-h-64 opacity-100 border-b border-surface-border"
             : "max-h-0 opacity-0"
-        } bg-white dark:bg-zinc-900`}
+        } bg-surface-card`}
         id="mobile-menu"
       >
         <div className="px-4 pt-2 pb-4 space-y-1 sm:px-3">
@@ -103,7 +145,7 @@ export default function Navbar() {
                 className={`block px-4 py-2.5 rounded-xl text-base font-medium transition-all duration-200 ${
                   isActive
                     ? "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold"
-                    : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-zinc-900 dark:hover:text-white"
+                    : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                 }`}
               >
                 {link.name}
