@@ -1,6 +1,8 @@
 import { NextApiRequest, NextApiResponse } from "next";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "../auth/[...nextauth]";
 import connectDB from "@/lib/mongodb";
-import ProductModel from "@/models/Product";
+import ProductModel from "@/models/product";
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,6 +13,8 @@ export default async function handler(
 
     await connectDB();
 
+    const session = await getServerSession(req, res, authOptions);
+
     if (method === "GET") {
       const products = await ProductModel.find();
       return res.status(200).json({
@@ -20,6 +24,12 @@ export default async function handler(
     }
 
     if (method === "POST") {
+      if (!session) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized. Please log in to add products.",
+        });
+      }
       const product = await ProductModel.create(req.body);
       return res.status(201).json({
         success: true,
