@@ -1,7 +1,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { X, Loader2, Package, Tag, DollarSign, Image as ImageIcon, Star, Layers, Percent, Box } from "lucide-react";
 import toast from "react-hot-toast";
-import { ProductDetails } from "@/models/Product";
+import { ProductDetails } from "@/models/product";
 
 interface UpdateProductModalProps {
   isOpen: boolean;
