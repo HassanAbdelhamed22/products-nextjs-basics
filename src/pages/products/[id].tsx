@@ -3,11 +3,12 @@ import Link from "next/link";
 import { GetStaticPaths, GetStaticProps } from "next";
 import { ArrowLeft, Star, Edit2, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { ProductDetails } from "@/models/Product";
+import { ProductDetails } from "@/models/product";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import UpdateProductModal from "@/components/UpdateProductModal";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
+import { useSession } from "next-auth/react";
 
 interface ProductProps {
   product: ProductDetails | null;
@@ -15,6 +16,7 @@ interface ProductProps {
 
 export default function Product({ product: initialProduct }: ProductProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const [product, setProduct] = useState<ProductDetails | null>(null);
   
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
@@ -150,22 +152,24 @@ export default function Product({ product: initialProduct }: ProductProps) {
               Add to Shopping Cart
             </button>
 
-            <div className="flex gap-3 mt-1">
-              <button
-                onClick={() => setIsUpdateOpen(true)}
-                className="flex-1 py-3 px-4 text-center text-sm font-semibold text-text-secondary bg-surface-muted hover:bg-surface-hover rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Edit2 className="w-4 h-4" />
-                <span>Edit Details</span>
-              </button>
-              <button
-                onClick={() => setIsDeleteOpen(true)}
-                className="flex-1 py-3 px-4 text-center text-sm font-semibold text-white bg-red-600 hover:bg-red-500 rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-red-500/5"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>Delete</span>
-              </button>
-            </div>
+            {session && (
+              <div className="flex gap-3 mt-1">
+                <button
+                  onClick={() => setIsUpdateOpen(true)}
+                  className="flex-1 py-3 px-4 text-center text-sm font-semibold text-text-secondary bg-surface-muted hover:bg-surface-hover rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  <span>Edit Details</span>
+                </button>
+                <button
+                  onClick={() => setIsDeleteOpen(true)}
+                  className="flex-1 py-3 px-4 text-center text-sm font-semibold text-white bg-red-600 hover:bg-red-500 rounded-xl transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-red-500/5"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

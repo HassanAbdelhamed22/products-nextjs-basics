@@ -2,14 +2,16 @@ import Link from "next/link";
 import { GetStaticProps } from "next";
 import { Star, ArrowRight, ArrowLeft, Plus, Search, Filter, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
-import { Product } from "@/models/Product";
+import { Product } from "@/models/product";
 import { useState, useMemo, useDeferredValue } from "react";
+import { useSession } from "next-auth/react";
 
 interface ProductsProps {
   products: Product[];
 }
 
 export default function Products({ products }: ProductsProps) {
+  const { data: session } = useSession();
   const [searchQuery, setSearchQuery] = useState("");
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -49,6 +51,13 @@ export default function Products({ products }: ProductsProps) {
     return result;
   }, [products, deferredSearchQuery, selectedCategory, sortBy]);
 
+  const displayedProducts = useMemo(() => {
+    if (!session) {
+      return filteredAndSortedProducts.slice(0, 3);
+    }
+    return filteredAndSortedProducts;
+  }, [filteredAndSortedProducts, session]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col gap-10">
       <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -62,13 +71,15 @@ export default function Products({ products }: ProductsProps) {
           <p className="text-text-secondary text-lg">
             All your favorite products in one place.
           </p>
-          <Link
-            href="/products/new"
-            className="inline-flex items-center gap-2 px-5 py-2.5 mt-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all shadow-md shadow-indigo-500/10 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Add New Product
-          </Link>
+          {session && (
+            <Link
+              href="/products/new"
+              className="inline-flex items-center gap-2 px-5 py-2.5 mt-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all shadow-md shadow-indigo-500/10 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add New Product
+            </Link>
+          )}
         </div>
       </div>
 
@@ -127,8 +138,8 @@ export default function Products({ products }: ProductsProps) {
           searchQuery !== deferredSearchQuery ? "opacity-50 pointer-events-none" : "opacity-100"
         }`}
       >
-        {filteredAndSortedProducts.length > 0 ? (
-          filteredAndSortedProducts.map((prod) => (
+        {displayedProducts.length > 0 ? (
+          displayedProducts.map((prod) => (
             <div
               key={prod._id}
               className="group flex flex-col justify-between overflow-hidden bg-surface-card border border-surface-border rounded-2xl shadow-sm hover:shadow-lg hover:border-surface-border-hover transition-all duration-200"
@@ -192,13 +203,13 @@ export const getStaticProps: GetStaticProps<ProductsProps> = async () => {
   try {
     const res = await fetch("http://localhost:3000/api/products");
     const data = await res.json();
-
     const products: Product[] = data.data || [];
 
     return {
       props: {
         products,
       },
+      revalidate: 10,
     };
   } catch (error) {
     console.error("Error fetching products inside getStaticProps:", error);
