@@ -6,8 +6,12 @@ import { Toaster } from "react-hot-toast";
 import { useState, useEffect } from "react";
 import NewsToast from "@/components/NewsToast";
 import { News } from "@/models/News";
+import { SessionProvider } from "next-auth/react";
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({
+  Component,
+  pageProps: { session, ...pageProps },
+}: AppProps) {
   const { pathname } = useRouter();
   const [globalNews, setGlobalNews] = useState<News[]>([]);
 
@@ -22,7 +26,7 @@ export default function App({ Component, pageProps }: AppProps) {
   }
 
   return (
-    <>
+    <SessionProvider session={session}>
       <Navbar />
       <div className="mt-16">
         <Toaster
@@ -44,10 +48,9 @@ export default function App({ Component, pageProps }: AppProps) {
             },
           }}
         />
-        {/* Render the news toast globally on all pages */}
         <NewsToast news={globalNews} />
         <Component {...pageProps} />
       </div>
-    </>
+    </SessionProvider>
   );
 }

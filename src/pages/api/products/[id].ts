@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "../auth/[...nextauth]";
 import connectDB from "@/lib/mongodb";
-import ProductModel from "@/models/Product";
+import ProductModel from "@/models/product";
 
 export default async function handler(
   req: NextApiRequest,
@@ -12,6 +14,8 @@ export default async function handler(
     const { id } = req.query;
 
     await connectDB();
+
+    const session = await getServerSession(req, res, authOptions);
 
     if (method === "GET") {
       const product = await ProductModel.findById(id);
@@ -30,6 +34,12 @@ export default async function handler(
     }
 
     if (method === "PUT") {
+      if (!session) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized. Please log in to edit products.",
+        });
+      }
       const product = await ProductModel.findByIdAndUpdate(id, req.body, {
         new: true,
         runValidators: true,
@@ -49,6 +59,12 @@ export default async function handler(
     }
 
     if (method === "DELETE") {
+      if (!session) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized. Please log in to delete products.",
+        });
+      }
       const product = await ProductModel.findByIdAndDelete(id);
 
       if (!product) {

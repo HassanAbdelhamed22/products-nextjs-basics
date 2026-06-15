@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Menu, X, Sun, Moon } from "lucide-react";
+import { useSession, signIn, signOut } from "next-auth/react";
 
 export default function Navbar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { data: session } = useSession();
 
   useEffect(() => {
     const isDark = document.documentElement.classList.contains("dark");
@@ -82,13 +84,40 @@ export default function Navbar() {
             </button>
 
             {/* Action CTA Button */}
-            <div>
+            <div className="flex items-center gap-4">
               <Link
                 href="/products"
                 className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 active:scale-98 rounded-xl transition-all duration-200 shadow-md shadow-indigo-500/20 hover:shadow-indigo-500/35 hover:-translate-y-0.5 cursor-pointer"
               >
                 Explore Products
               </Link>
+              {session ? (
+                <div className="flex items-center gap-3">
+                  {session.user?.image && (
+                    <img
+                      src={session.user.image}
+                      alt={session.user.name || "User"}
+                      className="w-8 h-8 rounded-full border border-surface-border"
+                    />
+                  )}
+                  <span className="text-sm font-medium text-text-primary hidden lg:inline">
+                    {session.user?.name}
+                  </span>
+                  <button
+                    onClick={() => signOut()}
+                    className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 active:scale-98 rounded-xl transition-all duration-200 cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => signIn()}
+                  className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-text-secondary bg-surface-muted hover:bg-surface-hover active:scale-98 rounded-xl transition-all duration-200 cursor-pointer"
+                >
+                  Sign In
+                </button>
+              )}
             </div>
           </div>
 
@@ -152,7 +181,7 @@ export default function Navbar() {
               </Link>
             );
           })}
-          <div className="pt-2">
+          <div className="pt-2 flex flex-col gap-2">
             <Link
               href="/products"
               onClick={() => setIsOpen(false)}
@@ -160,6 +189,41 @@ export default function Navbar() {
             >
               Explore Products
             </Link>
+            {session ? (
+              <div className="flex items-center justify-between px-4 py-2.5 bg-surface-muted rounded-xl">
+                <div className="flex items-center gap-3">
+                  {session.user?.image && (
+                    <img
+                      src={session.user.image}
+                      alt={session.user.name || "User"}
+                      className="w-8 h-8 rounded-full border border-surface-border"
+                    />
+                  )}
+                  <span className="text-sm font-medium text-text-primary">
+                    {session.user?.name}
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    signOut();
+                  }}
+                  className="px-4 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-lg transition-all duration-200 cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setIsOpen(false);
+                  signIn();
+                }}
+                className="w-full text-center px-4 py-2.5 text-base font-medium text-text-secondary bg-surface-muted hover:bg-surface-hover rounded-xl transition-all duration-200 cursor-pointer"
+              >
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </div>
